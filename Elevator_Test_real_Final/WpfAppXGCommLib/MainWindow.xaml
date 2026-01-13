@@ -1,0 +1,257 @@
+﻿<Window x:Class="WpfAppXGCommLib.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfAppXGCommLib"
+        mc:Ignorable="d"
+        Title="XG5000 Elevator" Height="650" Width="1220">
+
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="420"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= LEFT : 상태 + 버튼 + (작은) 로그 ================= -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- 연결 -->
+                <RowDefinition Height="Auto"/>
+                <!-- 상태 -->
+                <RowDefinition Height="Auto"/>
+                <!-- 버튼 -->
+                <RowDefinition Height="Auto"/>
+                <!-- (옵션) 디바이스 -->
+                <RowDefinition Height="*"/>
+                <!-- 로그 -->
+            </Grid.RowDefinitions>
+
+            <!-- 연결 -->
+            <GroupBox Header="연결" Padding="12" Grid.Row="0" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 1줄: IP/Port + 상태 -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="IP" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="TextBox_Ip" Grid.Column="1" Width="150" Text="192.168.0.200"/>
+
+                        <TextBlock Grid.Column="2"/>
+                        <TextBlock Text="Port" Grid.Column="3" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="TextBox_Port" Grid.Column="4" Text="2004" Margin="5,0,39,0"/>
+
+                        <TextBlock x:Name="Text_ConnState" Grid.Column="4"
+                       VerticalAlignment="Center" FontWeight="Bold"
+                       Text="Disconnected" Foreground="Tomato" Grid.ColumnSpan="3" Margin="63,0,0,0"/>
+                    </Grid>
+
+                    <!-- 2줄: 버튼 -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="ButtonConnect" Content="Connect" Width="110" Click="ButtonConnect_Click"/>
+                        <Button x:Name="ButtonDisconnect" Content="Disconnect" Width="110" Margin="8,0,0,0"
+                    Click="ButtonDisconnect_Click" IsEnabled="False"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+
+            <!-- 상태 -->
+            <GroupBox Header="상태" Padding="12" Grid.Row="1" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="엘리베이터:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="Text_ElevState" Grid.Column="1" Text="Idle" FontWeight="Bold" VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Column="2" Text="현재층:" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                    <TextBlock x:Name="Text_CarFloor" Grid.Column="3" Text="1F" FontWeight="Bold" VerticalAlignment="Center"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- 버튼 -->
+            <GroupBox Header="내부 조작 버튼" Padding="12" Grid.Row="2" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <CheckBox x:Name="CheckBox_DemoMode" Content="데모 모드(PLC 없이)" IsChecked="False"/>
+
+                    <UniformGrid Grid.Row="2" Columns="2" Rows="2" Margin="0,0,0,0">
+                        <Button Content="외부: 1층 ▲" Click="ButtonMx14_1FUp_Click"/>
+                        <Button Content="외부: 2층 ▼" Click="ButtonMx24_2FDown_Click" Margin="4,0,-4,0"/>
+                    </UniformGrid>
+
+                    <UniformGrid Grid.Row="4" Columns="3" Margin="0,0,0,0"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- (옵션) 디바이스 설정/수동 Read/Write : 유지하되 작게 -->
+            <Expander Grid.Row="3" Header="수동 Read/Write (필요 시)" IsExpanded="False" Margin="0,0,0,12">
+                <StackPanel>
+                    <GroupBox Header="디바이스 설정" Padding="12" Margin="0,10,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="110"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="DataType" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="ComboBox_DataType" Grid.Column="1" SelectedIndex="0">
+                                <ComboBoxItem Content="B"/>
+                                <ComboBoxItem Content="W"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="2"/>
+                            <TextBlock Text="DeviceType" Grid.Column="3" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="ComboBox_DeviceType" Grid.Column="4" SelectedIndex="0">
+                                <ComboBoxItem Content="M"/>
+                                <ComboBoxItem Content="R"/>
+                                <ComboBoxItem Content="W"/>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="5"/>
+                            <TextBlock Text="Offset" Grid.Column="6" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="TextBox_ByteOffset" Grid.Column="7" Width="110" Text="0"/>
+
+                            <TextBlock Grid.Column="8"/>
+                            <TextBlock Text="Size" Grid.Column="9" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="TextBox_Size" Grid.Column="10" Width="110" Text="1"/>
+                        </Grid>
+                    </GroupBox>
+
+                    <GroupBox Header="읽기/쓰기" Padding="12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="값" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="TextBox_WriteValues" Grid.Column="1" Width="120" Text="1"/>
+
+                            <TextBlock Grid.Column="2"/>
+                            <Button x:Name="ButtonRead" Grid.Column="3" Content="Read" Width="90"
+                                    Click="ButtonRead_Click" IsEnabled="False"/>
+                            <Button x:Name="ButtonWrite" Grid.Column="4" Content="Write" Width="90" Margin="8,0,0,0"
+                                    Click="ButtonWrite_Click" IsEnabled="False"/>
+                        </Grid>
+                    </GroupBox>
+                </StackPanel>
+            </Expander>
+
+            <!-- 로그(줄임) -->
+            <GroupBox Header="로그" Padding="12" Grid.Row="4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBox x:Name="TextBox_Log" Grid.Row="0" FontFamily="Consolas" FontSize="12"
+                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="ButtonClearLog" Content="Clear" Width="90" Click="ButtonClearLog_Click"/>
+                        <TextBlock Text="표시: HEX(공백구분) / 상태 메시지" Foreground="Gray" Margin="12,6,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+        </Grid>
+
+        <!-- spacer -->
+        <Border Grid.Column="1"/>
+
+        <!-- ================= RIGHT : Elevator View ================= -->
+        <GroupBox Grid.Column="2" Header="엘리베이터 뷰 (2층)" Padding="12">
+            <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Shaft View" Foreground="Gray"/>
+
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                        <!-- 내부는 고정 사이즈로 설계 -->
+                        <Canvas x:Name="CanvasShaft" Width="700" Height="560">
+                            <!-- Floor lines -->
+                            <Line X1="20" Y1="40"  X2="680" Y2="40"  Stroke="Gray" StrokeThickness="2"/>
+                            <Line X1="20" Y1="520" X2="680" Y2="520" Stroke="Gray" StrokeThickness="2"/>
+
+                            <TextBlock Text="2F" Canvas.Left="0" Canvas.Top="28"  FontWeight="Bold"/>
+                            <TextBlock Text="1F" Canvas.Left="0" Canvas.Top="508" FontWeight="Bold"/>
+
+                            <!-- Shaft -->
+                            <Rectangle Canvas.Left="100" Canvas.Top="20" Width="520" Height="520"
+                   Stroke="#666" StrokeThickness="2" RadiusX="10" RadiusY="10"/>
+
+                            <!-- Car -->
+                            <Grid x:Name="CarRoot" Canvas.Left="200" Canvas.Top="380" Width="320" Height="120">
+                                <Border CornerRadius="10" BorderBrush="#333" BorderThickness="2" Background="#F5F5F5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border x:Name="DoorLeft" Grid.Column="0" Margin="10"
+                            Background="#DDD" BorderBrush="#999" BorderThickness="1" CornerRadius="6"/>
+                                        <Border x:Name="DoorRight" Grid.Column="1" Margin="10"
+                            Background="#DDD" BorderBrush="#999" BorderThickness="1" CornerRadius="6"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <Button Content="1F" Click="ButtonMx13_1F_Click" Height="40" Width="50" HorizontalAlignment="Center" Canvas.Top="307" VerticalAlignment="Top" Canvas.Left="114"/>
+                            <Button Content="2F" Click="ButtonMx23_2F_Click" Height="40" Canvas.Top="365" Width="50" Canvas.Left="114" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                            <Button Content="비상정지" Click="ButtonStop_Click" HorizontalAlignment="Left" Height="29" Canvas.Left="111" VerticalAlignment="Center" Width="78" Canvas.Top="470"/>
+                            <Button Content="열림" Click="ButtonMx32_DoorOpen_Click" HorizontalAlignment="Left" Height="35" VerticalAlignment="Top" Width="34" Canvas.Top="422" Canvas.Left="111"/>
+                            <Button Content="닫힘" Click="ButtonMx33_DoorClose_Click" Height="35" Canvas.Left="153" Canvas.Top="422" Width="34" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                        </Canvas>
+                    </Viewbox>
+
+
+                </Grid>
+            </Border>
+        </GroupBox>
+    </Grid>
+</Window>
